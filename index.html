@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ProofSafe – AI Risk Checker for Journalists</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    name="description"
+    content="ProofSafe is an AI-powered pre-publication checker that flags defamation risk, weak sourcing, and loaded language before you hit publish."
+  />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-light: #111827;
+      --card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #f97373;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--muted);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr);
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 56px;
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 3.1vw, 2.6rem);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .hero-title span {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      max-width: 32rem;
+      margin-bottom: 20px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0b1120;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-secondary {
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+    }
+
+    .hero-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #020617, #020617);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .hero-card-title {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hero-card-body {
+      background: radial-gradient(circle at top left, #0f172a 0, #020617 60%);
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid #1e293b;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .badge-danger {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.1);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .badge-soft {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .hero-card-rows {
+      display: grid;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hero-row span:first-child {
+      color: #e5e7eb;
+    }
+
+    section {
+      margin-bottom: 56px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 800px) {
+      .two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 18px 16px;
+    }
+
+    ul {
+      padding-left: 18px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    li + li {
+      margin-top: 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill-soft {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .features-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .feature-item h3 {
+      font-size: 15px;
+      margin: 0 0 4px;
+    }
+
+    .feature-item p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .step-number {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .step h3 {
+      font-size: 15px;
+      margin: 0 0 3px;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .pricing-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .price-tag {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .faq-item + .faq-item {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .faq-item h3 {
+      font-size: 15px;
+      margin: 0 0 4px;
+    }
+
+    .faq-item p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .cta-final {
+      text-align: center;
+      padding: 28px 20px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top, #0b1120 0, #020617 60%);
+      margin-bottom: 16px;
+    }
+
+    .cta-final h2 {
+      margin-bottom: 10px;
+    }
+
+    .cta-final p {
+      color: var(--muted);
+    }
+
+    .signup-form {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .field-group label {
+      color: var(--muted);
+    }
+
+    .field-group input,
+    .field-group select {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 13px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      outline: none;
+    }
+
+    .field-inline {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .field-inline {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    footer {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-mark">P</div>
+        <div>ProofSafe</div>
+      </div>
+      <div class="pill">Early access · Free during beta</div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div>
+          <h1 class="hero-title">
+            Catch risky claims <span>before</span> you hit publish.
+          </h1>
+          <p class="hero-sub">
+            ProofSafe is an AI-powered pre-publication check for journalists and
+            content teams that flags defamation risk, misleading claims, and
+            weak sourcing in seconds.
+          </p>
+          <div class="hero-cta">
+            <button class="btn-primary">Get early access</button>
+            <button class="btn-secondary">See sample report</button>
+          </div>
+          <div class="hero-note">
+            Free during beta. No credit card required.
+          </div>
+        </div>
+
+        <!-- Hero "mock report" card -->
+        <aside class="hero-card" aria-hidden="true">
+          <div class="hero-card-header">
+            <div class="hero-card-title">Draft risk snapshot</div>
+            <span class="badge-soft">Pre-publication check</span>
+          </div>
+          <div class="hero-card-body">
+            <div class="hero-card-rows">
+              <div class="hero-row">
+                <span>Defamation risk flags</span>
+                <span class="badge-danger">3 high · 2 medium</span>
+              </div>
+              <div class="hero-row">
+                <span>Sourcing gaps</span>
+                <span>4 sections</span>
+              </div>
+              <div class="hero-row">
+                <span>Tone &amp; bias issues</span>
+                <span>2 phrases</span>
+              </div>
+            </div>
+          </div>
+          <div style="font-size: 11px; color: var(--muted); margin-top: 4px;">
+            “Company X has a history of scamming customers.”
+            <span class="badge-danger">Potential defamation</span>
+          </div>
+          <div style="font-size: 11px; color: var(--muted); margin-top: 6px;">
+            Consider: provide a specific incident, credible source, or soften
+            the claim to avoid stating unverified allegations as fact.
+          </div>
+        </aside>
+      </section>
+
+      <!-- Who it's for + Problem -->
+      <section>
+        <div class="two-col">
+          <div>
+            <h2>Built for people who publish under pressure</h2>
+            <p class="muted">
+              ProofSafe is designed for anyone whose words go live in front of
+              an audience:
+            </p>
+            <ul>
+              <li>Freelance journalists and columnists</li>
+              <li>Newsrooms and digital publishers</li>
+              <li>Comms teams and corporate bloggers</li>
+              <li>Solo creators on Substack, LinkedIn, and beyond</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>One risky sentence can undo years of good work</h2>
+            <p class="muted">
+              A single careless claim, misattributed quote, or vague allegation
+              can trigger:
+            </p>
+            <ul>
+              <li>Defamation threats and legal costs</li>
+              <li>Retractions and public corrections</li>
+              <li>Damaged trust with editors, readers, and sources</li>
+            </ul>
+            <p class="muted" style="margin-top: 10px;">
+              Most writers don’t have an in-house lawyer. They have a deadline.
+              ProofSafe gives you a fast, focused risk check before you file.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solution & Features -->
+      <section>
+        <div class="card">
+          <h2>
+            ProofSafe reviews your draft like a cautious editor and a nervous
+            lawyer combined
+          </h2>
+          <p class="muted">
+            Paste your draft or upload a file. ProofSafe runs a targeted review
+            and highlights where the risk lives, without changing your voice.
+          </p>
+
+          <div class="features-grid">
+            <div class="feature-item">
+              <h3>Defamation risk flags</h3>
+              <p>
+                Highlights high-stakes claims about identifiable people or
+                organisations so you can refine or substantiate them.
+              </p>
+            </div>
+            <div class="feature-item">
+              <h3>Sourcing checklist</h3>
+              <p>
+                Prompts you where a source, link, or extra context is needed for
+                quotes, figures, and broad claims.
+              </p>
+            </div>
+            <div class="feature-item">
+              <h3>Tone &amp; bias scan</h3>
+              <p>
+                Spots loaded or emotional language that may weaken perceived
+                impartiality and credibility.
+              </p>
+            </div>
+            <div class="feature-item">
+              <h3>Exportable reports</h3>
+              <p>
+                Download a clear PDF summary to share with editors or keep
+                alongside your notes and drafts.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section>
+        <div class="two-col">
+          <div>
+            <h2>From draft to risk report in under 60 seconds</h2>
+            <p class="muted">
+              ProofSafe is designed to fit into your existing workflow, not slow
+              it down.
+            </p>
+            <div class="steps">
+              <div class="step">
+                <div class="step-number">1</div>
+                <div>
+                  <h3>Upload or paste your piece</h3>
+                  <p class="muted">
+                    Drop in a draft from Word, Google Docs, or your CMS. No
+                    special formatting required.
+                  </p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">2</div>
+                <div>
+                  <h3>Run a ProofSafe scan</h3>
+                  <p class="muted">
+                    Our AI engine analyses the text with a focus on legal and
+                    reputational risk patterns.
+                  </p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">3</div>
+                <div>
+                  <h3>Review your risk report</h3>
+                  <p class="muted">
+                    See highlighted sections, explanations of why they’re
+                    flagged, and suggestions to clarify or strengthen your
+                    wording.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>What ProofSafe checks for</h2>
+            <div class="pill-row">
+              <span class="pill-soft">Potentially defamatory claims</span>
+              <span class="pill-soft">Serious allegations</span>
+              <span class="pill-soft">Unattributed statistics</span>
+              <span class="pill-soft">Vague “experts say” lines</span>
+              <span class="pill-soft">Loaded adjectives</span>
+              <span class="pill-soft">Missing context</span>
+            </div>
+            <p class="muted" style="margin-top: 12px;">
+              You stay in control of the story. ProofSafe simply shows you which
+              lines deserve a second look.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing -->
+      <section>
+        <h2>Simple pricing. Free while in beta.</h2>
+        <p class="muted">
+          Join now and use ProofSafe for free while we’re in beta. You’ll lock
+          in founder pricing when paid plans launch.
+        </p>
+
+        <div class="pricing-grid">
+          <div class="card">
+            <h3>Solo Writer</h3>
+            <div class="price-tag">$19<span style="font-size: 14px;">/month</span></div>
+            <p class="muted">Perfect for freelance journalists and creators.</p>
+            <ul>
+              <li>Unlimited checks for one user</li>
+              <li>Full risk reports</li>
+              <li>Email support</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Small Team</h3>
+            <div class="price-tag">From $59<span style="font-size: 14px;">/month</span></div>
+            <p class="muted">For newsrooms, comms teams, and small publishers.</p>
+            <ul>
+              <li>Up to 5 seats</li>
+              <li>Shared project workspace</li>
+              <li>Editor review notes</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section>
+        <h2>FAQ</h2>
+        <div class="card">
+          <div class="faq-item">
+            <h3>Is this a replacement for legal advice?</h3>
+            <p>
+              No. ProofS
